@@ -23,7 +23,7 @@ button{touch-action:manipulation}
 @media(max-width:360px){nav button{padding:7px;gap:4px}.dim{font-size:9px;padding:4px}}
 </style>
 <body class=v0><header id=head><h1>Avenue One Clubhouse Gathering Room</h1></header>
-<main><article><div id=scene></div><div id=labels></div><nav id=modes></nav><div id=tip>Drag to orbit · Double-click to walk</div><div id=zones></div><div class=tools id=tools></div><div id=pad></div><div id=help>Drag to look around<br>WASD or arrows to move</div></article><aside><div class=row><h2>Room photos</h2><small>19 tables · Estimated layout</small></div><div id=cards></div></aside></main>
+<main><article><div id=scene></div><div id=labels></div><nav id=modes></nav><div id=tip>Drag to orbit · Double-click to walk</div><div id=zones></div><div class=tools id=tools></div><div id=pad></div><div id=help>Drag to look around<br>WASD or arrows to move</div></article><aside><div class=row><h2>Room photos</h2><small>Approximate planning dimensions · Estimated layout</small></div><div id=cards></div></aside></main>
 <dialog id=panel><div class=row><h2 id=titleText></h2><button class=sq onclick="panel.close()" aria-label="Close">✕</button></div><div id=detail></div></dialog>
 <script>/*The MIT License
 
@@ -143,7 +143,7 @@ line(-33.5,-18,33.5,-18);for(let x of [-33.5,-10.5,3,33.5])line(x,-18.7,x,-16.5)
 elevated=false;line(-33.5,18,33.5,18);line(36,-15.5,36,15.5);for(let s of [-1,1]){line(s*33.5,17,s*33.5,19);line(35,s*15.5,37,s*15.5)}
 function refresh(){labels.replaceChildren();tags=[];dims.visible=measuring&&!walk&&mode!=2;measureBtn.style.display=mode===2?'none':'flex';measureBtn.title=measuring?'Hide dimensions':'Show dimensions';measureBtn.classList.toggle('on',dims.visible);measureBtn.setAttribute('aria-pressed',dims.visible);for(let l of dims.children)l.position.y=l.userData.high&&mode===0?7:0
 if(walk){let b=btn(labels,'Nearby photo',2,()=>{let x=eye.position.x,z=eye.position.z;photo(z>9?(x>3?3:8):z<-9?(x>0?6:5):x<-24?7:x>24?9:x<-4?0:x>4?1:2)},'pin');b.style.cssText='pointer-events:auto;position:absolute;left:50%;transform:translateX(-50%);top:73px;border-radius:30px;font-size:13px;padding:8px 13px';return}
-if(dims.visible){for(let [x,z,n] of [[-22,-18,'22′ 11″'],[-3.75,-18,'13′ 6″'],[18,-18,'30′ 6″'],[0,18,'66′ 11″'],[36,0,'≈31′']]){tag(x,z<0&&mode===0?7.3:.3,z,n,null,'dim');tags.at(-1)[1].tabIndex=-1}}
+if(dims.visible){for(let [x,z,n] of [[-22,-18,'≈22′ 6″'],[-3.75,-18,'≈13′'],[18,-18,'≈30′'],[0,18,'≈65′ 6″'],[36,0,'≈30′ 6″']]){tag(x,z<0&&mode===0?7.3:.3,z,n,null,'dim');tags.at(-1)[1].tabIndex=-1}}
 if(!dims.visible&&((mode==1&&W>600)||(mode==0&&W>880&&elev>.35&&Math.cos(angle)>.65))){for(let i of [3,5,6,8]){let [,t,x,z]=views[i];tag(x,mode==0?(i>=5&&i<=6?7:2):.5,i==3?13.7:i==8?14:-14,t,()=>photo(i))}}
 if(mode!=2){for(let i of [0,1,4]){let [,t,x,z]=views[i];tag(x,3,z,icon(2),()=>photo(i),'pin',t)}
 if(!dims.visible&&mode!=2&&!zone&&W>700&&Math.cos(angle)>.83){tag(-35,1,0,'← Fire pit & road',()=>photo(7));if(!dims.visible)tag(35,1,0,'Pool →',()=>photo(9))}
