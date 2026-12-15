@@ -17,6 +17,10 @@ article:after{left:auto;top:auto;right:-8%;bottom:-18%;background:radial-gradien
 .dim{background:#1e5148;pointer-events:none;z-index:3;font-variant-numeric:tabular-nums;animation:reveal .32s ease-out}
 @keyframes reveal{from{opacity:0;transform:translate(-50%,-25%)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+button{touch-action:manipulation}
+@media(max-width:760px){header button,nav button,#zones button,.tools button,#pad button{min-height:44px}nav button,.tools button{min-width:44px}.tools{bottom:66px;right:50%;transform:translateX(50%)}.tag.pin:before{content:'';position:absolute;inset:-8px}#cards{scroll-snap-type:x proximity}#cards button{scroll-snap-align:start}#zones{bottom:10px}#pad{left:9px}#help{right:8px}}
+@media(max-height:540px){header{flex-wrap:nowrap}header h1{font-size:14px;width:auto}header button{flex:none;padding:8px}nav{top:5px}.tools{right:6px;bottom:50%;transform:translateY(50%);display:grid}.tools button{width:42px;height:42px}#tip{display:none}#zones{bottom:4px}#photo{height:46dvh}}
+@media(max-width:360px){nav button{padding:7px;gap:4px}.dim{font-size:9px;padding:4px}}
 </style>
 <body class=v0><header id=head><h1>Avenue One Clubhouse Gathering Room</h1></header>
 <main><article><div id=scene></div><div id=labels></div><nav id=modes></nav><div id=tip>Drag to orbit · Double-click to walk</div><div id=zones></div><div class=tools id=tools></div><div id=pad></div><div id=help>Drag to look around<br>WASD or arrows to move</div></article><aside><div class=row><h2>Room photos</h2><small>19 tables · Estimated layout</small></div><div id=cards></div></aside></main>
@@ -118,7 +122,7 @@ for(let i=-6;i<=6;i++){for(let y of [4,13])box(s*56.6,y,i*6,.2,5,4,'#9eb7c3',cei
 box(-43,3,0,1.5,6,10,'#a78b70',ceiling)
 box(-42.18,2,0,.18,2,5,'#44342e',ceiling)
 box(-42,1.35,0,.18,.25,4.6,new T.MeshBasicMaterial({color:'#ff9824'}),ceiling)
-let panX=0,panY=0,mode,zone=0,zoom=1,angle=0,elev=1,target=0,goal,walk=false,yaw=0,pitch=0,down,keys={},tags=[],measuring=V==1,visible=true
+let panX=0,panY=0,mode,zone=0,zoom=1,angle=0,elev=1,target=0,goal,walk=false,yaw=0,pitch=0,down,keys={},tags=[],measuring=true,visible=true
 const views=[[72,'Room 1',-19,4],[70,'Room 2',19,4],[52,'Both rooms',-12,-3],[63,'Wet bar',9,12],[48,'Vestibule',-4,-12],[50,'Room 1 TV',-22,-12],[12,'Room 2 TV',18,-12],[51,'Patio doors',-31,1],[46,'Kitchen',.7,13],[61,'Pool doors',31,1],[0,'Exit plan',0,0]]
 function openPanel(t,html){titleText.textContent=t;detail.innerHTML=html;panel.showModal()}
 panel.onclick=e=>{if(e.target==panel&&e.clientX<panel.getBoundingClientRect().left)panel.close()}
@@ -128,8 +132,8 @@ if(pan){im.onload=()=>{im.style.height=Math.max(box.clientHeight,box.clientWidth
 btn(actions,'←',null,()=>photo((i+views.length-1)%views.length),'','Previous photo');btn(actions,'→',null,()=>photo((i+1)%views.length),'','Next photo')
 if(id)btn(actions,'Walk here',6,()=>{panel.close();startWalk(x,z)},'primary')}
 views.forEach(([id,t],i)=>btn(cards,'<img alt="" src="'+pics[id]+'"><span>'+(id>=70?'↔  ':'')+t+'</span>',null,()=>photo(i),'',t))
-function measures(){let val=!dims.visible;measuring=val;if(val){zone=0;setMode(mode===0?0:1)}else refresh()}
-let measureBtn=btn(head,'Dimensions',1,measures),photosBtn=btn(head,'Photos',2,()=>photo(zone==2?1:0)),toggle=btn(head,'19 tables',4,()=>{visible=!visible;seats.forEach(g=>g.visible=visible);toggle.classList.toggle('on',visible);toggle.innerHTML=icon(4)+(visible?'19 tables':'Show tables');dirty=true},'on')
+function measures(){measuring=!measuring;refresh()}
+let photosBtn=btn(head,'Photos',2,()=>photo(zone==2?1:0)),toggle=btn(head,'19 tables',4,()=>{visible=!visible;seats.forEach(g=>g.visible=visible);toggle.classList.toggle('on',visible);toggle.innerHTML=icon(4)+(visible?'19 tables':'Show tables');dirty=true},'on')
 scene.addEventListener('dblclick',e=>{if(walk)return;let r=scene.getBoundingClientRect(),ray=new T.Raycaster();ray.setFromCamera({x:(e.clientX-r.left)/W*2-1,y:1-(e.clientY-r.top)/H*2},cam);let p=ray.ray.intersectPlane(new T.Plane(v(0,1,0),0),v());if(p&&Math.abs(p.x)<34&&Math.abs(p.z)<16){startWalk(p.x,p.z);if(p.z<-9&&p.x>-11&&p.x<3.5)return;if(!blocks.some(([x,z,w,d])=>Math.abs(x-p.x)<w/2+.35&&Math.abs(z-p.z)<d/2+.35))eye.position.set(p.x,5.2,p.z);yaw=Math.atan2(-eye.position.x,eye.position.z)}})
 let modeButtons=['3D','Plan','Side','Walk'].map((n,i)=>btn(modes,n,i+3,()=>i==3?startWalk(zone==2?12:zone==1?-12.5:-4.5,-3.5):setMode(i)))
 let zoneButtons=['All rooms','Room 1','Room 2'].map((n,i)=>btn(zones,n,null,()=>{zone=i;setMode(mode)}))
@@ -137,18 +141,18 @@ function tag(x,y,z,name,fn,cls='',hint=name){let b=btn(labels,name,null,fn,'tag 
 let elevated=true;function line(x,z,X,Z){let l=new T.Line(new T.BufferGeometry().setFromPoints([v(x,.2,z),v(X,.2,Z)]),new T.LineBasicMaterial({color:0x384c50}));l.userData.high=elevated;dims.add(l)}
 line(-33.5,-18,33.5,-18);for(let x of [-33.5,-10.5,3,33.5])line(x,-18.7,x,-16.5)
 elevated=false;line(-33.5,18,33.5,18);line(36,-15.5,36,15.5);for(let s of [-1,1]){line(s*33.5,17,s*33.5,19);line(35,s*15.5,37,s*15.5)}
-function refresh(){labels.replaceChildren();tags=[];dims.visible=measuring&&!walk&&mode!=2;measureBtn.classList.toggle('on',dims.visible);measureBtn.setAttribute('aria-pressed',dims.visible);for(let l of dims.children)l.position.y=l.userData.high&&mode===0?7:0
+function refresh(){labels.replaceChildren();tags=[];dims.visible=measuring&&!walk&&mode!=2;measureBtn.style.display=mode===2?'none':'flex';measureBtn.title=measuring?'Hide dimensions':'Show dimensions';measureBtn.classList.toggle('on',dims.visible);measureBtn.setAttribute('aria-pressed',dims.visible);for(let l of dims.children)l.position.y=l.userData.high&&mode===0?7:0
 if(walk){let b=btn(labels,'Nearby photo',2,()=>{let x=eye.position.x,z=eye.position.z;photo(z>9?(x>3?3:8):z<-9?(x>0?6:5):x<-24?7:x>24?9:x<-4?0:x>4?1:2)},'pin');b.style.cssText='pointer-events:auto;position:absolute;left:50%;transform:translateX(-50%);top:73px;border-radius:30px;font-size:13px;padding:8px 13px';return}
 if(dims.visible){for(let [x,z,n] of [[-22,-18,'22′ 11″'],[-3.75,-18,'13′ 6″'],[18,-18,'30′ 6″'],[0,18,'66′ 11″'],[36,0,'≈31′']]){tag(x,z<0&&mode===0?7.3:.3,z,n,null,'dim');tags.at(-1)[1].tabIndex=-1}}
 if(!dims.visible&&((mode==1&&W>600)||(mode==0&&W>880&&elev>.35&&Math.cos(angle)>.65))){for(let i of [3,5,6,8]){let [,t,x,z]=views[i];tag(x,mode==0?(i>=5&&i<=6?7:2):.5,i==3?13.7:i==8?14:-14,t,()=>photo(i))}}
 if(mode!=2){for(let i of [0,1,4]){let [,t,x,z]=views[i];tag(x,3,z,icon(2),()=>photo(i),'pin',t)}
 if(!dims.visible&&mode!=2&&!zone&&W>700&&Math.cos(angle)>.83){tag(-35,1,0,'← Fire pit & road',()=>photo(7));if(!dims.visible)tag(35,1,0,'Pool →',()=>photo(9))}
-if(dims.visible&&W>600)for(let [x,n,i] of [[-18,"Room 1",1],[18,"Room 2",2]])tag(x,.4,-3.5,n,()=>{zone=i;setMode(mode)})
+if(dims.visible&&W>600&&H>400)for(let [x,n,i] of [[-18,"Room 1",1],[18,"Room 2",2]])tag(x,.4,-3.5,n,()=>{zone=i;setMode(mode)})
 if(!dims.visible&&mode!=2)for(let [x,n,i] of [[-20,'Room 1',1],[19,'Room 2',2]])tag(x,.5,18,n,()=>{zone=i;setMode(mode)})}
 dirty=true}
 
 let dirty=true
-function setMode(i){if(i>1)measuring=false;walk=i==3;mode=i;panX=panY=0;document.body.classList.toggle('walk',walk);ceiling.visible=walk;S.background=walk?new T.Color('#d5e8f0'):null;zoom=1
+function setMode(i){walk=i==3;mode=i;panX=panY=0;document.body.classList.toggle('walk',walk);ceiling.visible=walk;S.background=walk?new T.Color('#d5e8f0'):null;zoom=1
 goal=[i==0?(V==2?.48:.26):0,i==1?Math.PI/2-.0001:i==2?.075:V==2?.68:.82,zone==1?-15.25:zone==2?18.25:0]
 modeButtons.forEach((b,j)=>b.classList.toggle('on',i==j));zoneButtons.forEach((b,j)=>b.classList.toggle('on',zone==j));tip.textContent=i==1?'Drag to pan · Scroll to zoom':'Drag to orbit · Double-click to walk'
 resize();refresh()}
@@ -158,14 +162,15 @@ else if(z>10){eye.position.set(x>3?4:2.5,5.2,5);yaw=Math.atan2(x-eye.position.x,
 else if(z<-9){eye.position.set(x==-4?-4.5:x,5.2,x==-4?-4:-11.2);yaw=0}
 else if(x==-29||x==-4||x==-12)eye.position.x=x
 setMode(3)}
-btn(tools,'',1,measures,'','Toggle measurements')
+const measureBtn=btn(tools,'',1,measures,'','Toggle dimensions')
 for(let [ic,f,t] of [[7,1.23,'Zoom in'],[8,1/1.23,'Zoom out'],[9,0,'Reset view']])btn(tools,'',ic,()=>{if(f)scale(f);else{zone=0;setMode(mode)}},'',t)
 function scale(f){zoom=Math.min(4,Math.max(.68,zoom*f));dirty=true}
-scene.onwheel=e=>{e.preventDefault();if(!walk)scale(Math.exp(-e.deltaY*.0015))};scene.onpointerdown=e=>{scene.setPointerCapture(e.pointerId);down=[e.clientX,e.clientY]}
-scene.onpointermove=e=>{if(!down)return;let dx=e.clientX-down[0],dy=e.clientY-down[1];down=[e.clientX,e.clientY];dirty=true
+scene.onwheel=e=>{e.preventDefault();if(!walk)scale(Math.exp(-e.deltaY*.0015))};const fingers=new Map(),distance=()=>{let [a,b]=fingers.values();return Math.hypot(a[0]-b[0],a[1]-b[1])}
+scene.onpointerdown=e=>{fingers.set(e.pointerId,[e.clientX,e.clientY]);scene.setPointerCapture(e.pointerId);down=[e.clientX,e.clientY]}
+scene.onpointermove=e=>{if(!down||!fingers.has(e.pointerId))return;if(fingers.size>1){let old=distance();fingers.set(e.pointerId,[e.clientX,e.clientY]);if(!walk&&old>0)scale(distance()/old);return}fingers.set(e.pointerId,[e.clientX,e.clientY]);let dx=e.clientX-down[0],dy=e.clientY-down[1];down=[e.clientX,e.clientY];dirty=true
 if(walk){yaw+=dx*.006;pitch=Math.max(-1.35,Math.min(1.35,pitch-dy*.006))}
 else if(mode==1||e.shiftKey){panX-=dx*(cam.right-cam.left)/W;panY+=dy*(cam.right-cam.left)/W}else{if(mode==0&&goal!==null)refresh();if(mode!=0){mode=0;modeButtons.forEach((b,j)=>b.classList.toggle('on',j==0));refresh()}goal=null;angle-=dx*.008;elev=Math.max(.06,Math.min(1.57,elev+dy*.007));if(W>880)refresh()}}
-scene.onlostpointercapture=()=>down=null
+scene.onlostpointercapture=e=>{fingers.delete(e.pointerId);down=fingers.values().next().value||null}
 for(let [k,n] of [['w','↑'],['a','←'],['s','↓'],['d','→']]){let b=btn(pad,n,null,()=>{});if(k=='w')b.style.gridColumn='2 / 3';if(k=='a')b.style.gridColumn='1';b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[k]=true};b.onlostpointercapture=()=>keys[k]=false}
 onkeydown=e=>{if(!panel.open)keys[e.key.toLowerCase()]=true};onkeyup=e=>keys[e.key.toLowerCase()]=false;onblur=()=>keys={}
 let W,H
